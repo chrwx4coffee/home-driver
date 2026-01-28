@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String?
+  role      Role     @default(USER)
+  quota     BigInt   @default(0) // Bytes. 0 = unlimited? No, let's say 0 is 0.
+  tokens    Token[]
+  files     File[]
+  createdAt DateTime @default(now())
+}
+
+model Token {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+}
+
+model File {
+  id           String   @id @default(uuid())
+  originalName String
+  mimeType     String
+  size         BigInt
+  path         String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String
+  createdAt    DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  USER
+}
